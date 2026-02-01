@@ -21,6 +21,7 @@ usage :: proc() {
 
 Usage: %s
 
+   dev      Runs the program
    timings  Show build timings (adds -show-timings to build args)
    release  Build odin with the speed optimizations (-o:speed)
    help     Prints this help message
@@ -38,9 +39,12 @@ main :: proc() {
 
 	show_timings := false
 	release_mode := false
+	run_cmd := false
 	for arg_index in 1 ..< len(os.args) {
 		arg := os.args[arg_index]
 		switch arg {
+		case "dev":
+			run_cmd = true
 		case "timings":
 			show_timings = true
 		case "release":
@@ -76,6 +80,12 @@ main :: proc() {
 
 	build_state, _, build_err := run_command(Command{args = build_args[:]})
 	if !build_state.success {fatal(build_err)}
+
+	if run_cmd {
+		_, run_out, run_err := run_command(Command{args = []string{"sprites"}})
+		if run_out != "" {fmt.println(run_out)}
+		if run_err != "" {fmt.eprintln(run_err)}
+	}
 
 }
 
