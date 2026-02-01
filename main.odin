@@ -92,7 +92,7 @@ main :: proc() {
 	}
 
 
-	text := strings.clone_to_cstring(fmt.aprintf("Version: %s", version()))
+	text := strings.clone_to_cstring(fmt.aprintf("Version: %s", #config(VERSION, "dev")))
 
 	for !rl.WindowShouldClose() {
 		if rl.IsKeyDown(rl.KeyboardKey.LEFT_CONTROL) && rl.IsKeyPressed(rl.KeyboardKey.Q) {break}
@@ -169,10 +169,5 @@ draw_debug_texture :: proc(texture: rl.Texture2D, x: i32, y: i32, frame_rect: rl
 		cast(i32)frame_rect.height,
 		rl.PURPLE,
 	)
-}
-
-version :: proc() -> string {
-	hash := #config(COMMIT, "")
-	return fmt.aprintfln("%s-%s", #config(TAG, ""), hash[:6])
 }
 
