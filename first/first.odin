@@ -78,8 +78,10 @@ main :: proc() {
 	if show_timings {append(&build_args, "-show-timings")}
 	if release_mode {append(&build_args, "-o:speed")}
 
-	build_state, _, build_err := run_command(Command{args = build_args[:]})
+	build_state, build_out, build_err := run_command(Command{args = build_args[:]})
 	if !build_state.success {fatal(build_err)}
+	if build_out != "" {fmt.println(build_out)}
+	if build_err != "" {fmt.eprintln(build_err)}
 
 	if run_cmd {
 		_, run_out, run_err := run_command(Command{args = []string{"sprites"}})
