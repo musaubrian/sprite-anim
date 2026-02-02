@@ -13,6 +13,7 @@ Command :: struct {
 	silent:      bool,
 }
 
+BIN_SRC :: "first/main.odin"
 WORK_DIR :: "."
 DEFAULT_BUILD_ARGS := []string{"-vet", "-vet-style", "-warnings-as-errors"}
 
@@ -60,7 +61,12 @@ main :: proc() {
 	if show_timings {append(&build_args, "-show-timings")}
 
 	if release_mode {
-		append(&build_args, fmt.aprintf("-define:VERSION=%s-debug", version), "-o:speed")
+		append(
+			&build_args,
+			fmt.aprintf("-define:VERSION=%s-debug", version),
+			"-o:speed",
+			"-microarch:native",
+		)
 	} else {
 		append(&build_args, fmt.aprintf("-define:VERSION=%s", version))
 	}
@@ -72,7 +78,6 @@ main :: proc() {
 
 }
 
-
 run_command :: proc(
 	cmd: Command,
 ) -> (
@@ -80,7 +85,6 @@ run_command :: proc(
 	contents: string,
 	err_msg: string,
 ) {
-
 	process_desc: os2.Process_Desc = {
 		working_dir = cmd.working_dir,
 		command     = cmd.args,
@@ -100,14 +104,13 @@ run_command :: proc(
 	return process_state, strings.clone(cast(string)stdout), strings.clone(cast(string)stderr)
 }
 
-
 rebuild :: proc() {
 	current_bin := os.args[0]
 	bin_modified_time, bin_mtime_err := os2.last_write_time_by_name(current_bin)
 	if bin_mtime_err != nil {
 		fatal(os2.error_string(bin_mtime_err))
 	}
-	bin_src_modified_time, bin_src_mtime_err := os2.last_write_time_by_name("./first/main.odin")
+	bin_src_modified_time, bin_src_mtime_err := os2.last_write_time_by_name(BIN_SRC)
 	if bin_src_mtime_err != nil {
 		fatal(os2.error_string(bin_src_mtime_err))
 	}
@@ -165,10 +168,7 @@ get_version :: proc() -> string {
 		},
 	)
 	tag := strings.trim_right(tag_out, "\n")
-	if !tag_state.success {
-		fmt.eprintln("[WARN] No tags found, using default tag")
-		tag = DEFAULT_TAG
-	}
+	if !tag_state.success {fmt.eprintln("[WARN] No tags found, using default tag"); tag = DEFAULT_TAG}
 
 	return fmt.aprintf("%s-%s", tag, commit_hash)
 }

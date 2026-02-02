@@ -17,6 +17,8 @@ main :: proc() {
 	screen_width :: 1080
 	screen_height :: 720
 	rl.InitWindow(screen_width, screen_height, "Sprite Animation")
+	defer rl.CloseWindow()
+
 	rl.SetTargetFPS(30)
 
 	debug := false
